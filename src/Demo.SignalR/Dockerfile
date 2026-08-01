@@ -17,13 +17,13 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0.302-alpine3.23-amd64 AS build-env
 
 WORKDIR /src
 
-COPY ./src/Demo.Api/*.csproj ./Demo.Api/
-RUN dotnet restore ./Demo.Api/*.csproj --runtime linux-musl-x64
+COPY ./src/Demo.SignalR/*.csproj ./Demo.SignalR/
+RUN dotnet restore ./Demo.SignalR/*.csproj --runtime linux-musl-x64
 
-COPY ./src/Demo.Api/ ./Demo.Api/
-RUN dotnet build -c Release ./Demo.Api/*.csproj --runtime linux-musl-x64
+COPY ./src/Demo.SignalR/ ./Demo.SignalR/
+RUN dotnet build -c Release ./Demo.SignalR/*.csproj --runtime linux-musl-x64
 
-RUN dotnet publish ./Demo.Api/*.csproj \
+RUN dotnet publish ./Demo.SignalR/*.csproj \
     -c Release \
     --runtime linux-musl-x64 \
     --no-build \
@@ -35,4 +35,4 @@ FROM base-env AS run-env
 
 COPY --from=build-env /publish .
 
-ENTRYPOINT ["dotnet", "Demo.Api.dll"]
+ENTRYPOINT ["dotnet", "Demo.SignalR.dll"]

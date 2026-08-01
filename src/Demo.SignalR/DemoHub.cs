@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace Demo.Api;
+namespace Demo.SignalR;
 
 public sealed class Message(string content)
 {

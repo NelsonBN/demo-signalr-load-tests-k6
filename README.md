@@ -1,10 +1,10 @@
-# Demo SignalR Load Test with k6
+# Demo - SignalR without native client
 
 ## Demos
 
-* [k6 Script](./tests/tests.js) - k6 script to load test the SignalR hub.
-* [http files](./tests/test.http) - HTTP requests to test the hub manually.
-* [Web Page Demo](./tests/index.html) - A simple web page to test the hub manually.
+* [k6 Script](./tests/Test.SignalR.js) - k6 script to load test the SignalR hub.
+* [http files](./tests/Test.SignalR.http) - HTTP requests to test the hub manually.
+* [Web Page Demo](./tests/Test.SignalR.html) - A simple web page to test the hub manually.
 
 
 ## SignalR WebSocket basics
@@ -108,7 +108,7 @@ https://grafana.com/docs/k6/latest/set-up/install-k6/
 ## Command line examples
 
 ```bash
-k6 run -e API_HOST=http://localhost:8080 --vus 20 --duration 10s tests.js
-k6 run -e API_HOST=http://localhost:8080 --vus 1 --iterations 1 tests.js
-k6 run -e API_HOST=http://localhost:8080 -e DURATION=1000 --vus 1 --iterations 1 tests.js
+k6 run -e API_HOST=http://localhost:8080 --vus 20 --duration 10s Test.SignalR.js
+k6 run -e API_HOST=http://localhost:8080 --vus 1 --iterations 1 Test.SignalR.js
+k6 run -e API_HOST=http://localhost:8080 -e DURATION=1000 --vus 1 --iterations 1 Test.SignalR.js
 ```

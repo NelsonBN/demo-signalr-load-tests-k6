@@ -4,12 +4,12 @@ networks:
 
 services:
 
-  demo-api:
+  demo-signalr:
     build:
       context: .
-      dockerfile: ./src/Demo.Api/Dockerfile
-    image: technobre/demo-api
-    container_name: demo-api
+      dockerfile: ./src/Demo.SignalR/Dockerfile
+    image: technobre/demo-signalr
+    container_name: demo-signalr
     restart: always
     ports:
       - 8080:8080
@@ -20,15 +20,15 @@ services:
     image: grafana/k6:2.1.0
     container_name: k6
     environment:
-      API_HOST: ${API_HOST:-http://demo-api:8080}
+      API_HOST: ${API_HOST:-http://demo-signalr:8080}
       K6_VUS: ${K6_VUS:-20}
       DURATION: ${DURATION:-10s}
     volumes:
-      - ./tests/tests.js:/scripts/script.js
+      - ./tests/Test.SignalR.js:/scripts/script.js
     working_dir: /scripts
     command: run --vus ${K6_VUS:-20} --duration ${DURATION:-10s} /scripts/script.js
     networks:
       - demo
     depends_on:
-      demo-api:
+      demo-signalr:
         condition: service_healthy

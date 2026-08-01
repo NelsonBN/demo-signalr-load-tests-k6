@@ -1,4 +1,4 @@
-using Demo.Api;
+using Demo.SignalR;
 
 var builder = WebApplication.CreateSlimBuilder(args);
 

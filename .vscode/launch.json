@@ -2,10 +2,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-          "name": "Demo.Api",
+          "name": "Demo.SignalR",
           "type": "dotnet",
           "request": "launch",
-          "projectPath": "${workspaceFolder}/src/Demo.Api/Demo.Api.csproj"
+          "projectPath": "${workspaceFolder}/src/Demo.SignalR/Demo.SignalR.csproj"
         }
 
     ]
