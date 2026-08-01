@@ -16,9 +16,10 @@ services:
     networks:
       - demo
 
-  k6:
+  k6-signalr:
     image: grafana/k6:2.1.0
-    container_name: k6
+    container_name: k6-signalr
+
     environment:
       API_HOST: ${API_HOST:-http://demo-signalr:8080}
       K6_VUS: ${K6_VUS:-20}
@@ -31,4 +32,35 @@ services:
       - demo
     depends_on:
       demo-signalr:
+        condition: service_healthy
+
+
+
+  demo-nativewebsockets:
+    build:
+      context: .
+      dockerfile: ./src/Demo.NativeWebsockets/Dockerfile
+    image: technobre/demo-nativewebsockets
+    container_name: demo-nativewebsockets
+    restart: always
+    ports:
+      - 8090:8090
+    networks:
+      - demo
+
+  k6-nativewebsockets:
+    image: grafana/k6:2.1.0
+    container_name: k6-nativewebsockets
+    environment:
+      API_HOST: ${API_HOST:-http://demo-nativewebsockets:8090}
+      K6_VUS: ${K6_VUS:-20}
+      DURATION: ${DURATION:-10s}
+    volumes:
+      - ./tests/Test.NativeWebsockets.js:/scripts/script.js
+    working_dir: /scripts
+    command: run --vus ${K6_VUS:-20} --duration ${DURATION:-10s} /scripts/script.js
+    networks:
+      - demo
+    depends_on:
+      demo-nativewebsockets:
         condition: service_healthy

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Native WebSocket Client</title>
+    <style>
+      body {
+        background-color: black;
+        color: white;
+        font-family: Arial, sans-serif;
+      }
+      .message-error {
+        color: red;
+        font-weight: bold;
+      }
+      .message {
+        color: rgb(209, 200, 200);
+      }
+      .message-info {
+        color: rgb(139, 139, 233);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Client</h1>
+
+    <div>
+      <label for="serverUrl">Server Url:</label>
+      <input type="text" id="serverUrl" value="http://localhost:8090" style="width:200px;" />
+      <input type="text" id="connectionId" style="width:200px;" readonly />
+      <button id="btnConnect">Connect</button>
+    </div>
+
+    <div>
+      <label for="duration">Duration:</label>
+      <input type="text" id="duration" value="1000" style="width:60px;" />
+      <span>ms</span>
+      <button id="btnHttpRequestToMe">Request to me</button>
+      <button id="btnHttpRequestToAll">Request to all</button>
+    </div>
+
+    <ul id="messagesList"></ul>
+
+    <script>
+      let socket;
+      let isConnected = false;
+
+      function getFormattedTimestamp() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const milliseconds = String(now.getMilliseconds()).padStart(3, '0');
+        return `[${hours}:${minutes}:${seconds}.${milliseconds}]`;
+      }
+
+      function displayError(message) {
+        const li = document.createElement("li");
+        li.textContent = `${getFormattedTimestamp()} ${message}`;
+        li.className = "message-error";
+        const messagesList = document.getElementById("messagesList");
+        messagesList.insertBefore(li, messagesList.firstChild);
+        console.error(message);
+      }
+
+      function display(message, isInfo = false) {
+        const li = document.createElement("li");
+        li.textContent = `${getFormattedTimestamp()} ${message}`;
+        li.className = isInfo ? "message-info" : "message";
+        const messagesList = document.getElementById("messagesList");
+        messagesList.insertBefore(li, messagesList.firstChild);
+        console.log(message);
+      }
+
+      function createConnection() {
+        const serverUrl = document.getElementById("serverUrl").value;
+        const wsUrl = serverUrl.replace(/^http/, "ws");
+
+        socket = new WebSocket(`${wsUrl}/demo-ws`);
+
+        socket.onmessage = (event) => {
+          const data = event.data;
+          const parts = data.split("|");
+          const message = parts[0];
+
+          if(parts.length == 2) {
+            const connectionId = parts[1];
+            document.getElementById("connectionId").value = connectionId;
+          }
+          display(message);
+        };
+
+        socket.onclose = (event) => {
+          document.getElementById("btnConnect").disabled = false;
+          document.getElementById("btnConnect").textContent = "Connect";
+          document.getElementById("connectionId").value = "";
+          isConnected = false;
+
+          if (!event.wasClean) {
+            displayError(`Connection closed with error: code=${event.code}`);
+          } else {
+            display("Connection closed", true);
+          }
+        };
+
+        socket.onerror = () => {
+          displayError("WebSocket error");
+        };
+      }
+
+      async function start() {
+        document.getElementById("btnConnect").disabled = true;
+        document.getElementById("btnConnect").textContent = "Connecting...";
+
+        createConnection();
+
+        try {
+          await new Promise((resolve, reject) => {
+            socket.addEventListener("open", resolve, { once: true });
+            socket.addEventListener("error", reject, { once: true });
+          });
+
+          display("Connected to Demo WebSocket", true);
+
+          document.getElementById("btnConnect").textContent = "Disconnect";
+          document.getElementById("btnConnect").disabled = false;
+          isConnected = true;
+
+        } catch (err) {
+          document.getElementById("btnConnect").disabled = false;
+          document.getElementById("btnConnect").textContent = "Connect";
+          displayError(`Failed to connect: ${err}`);
+        }
+      }
+
+      async function disconnect() {
+        if (socket) {
+          socket.close();
+          display("Disconnected from Demo WebSocket", true);
+        }
+      }
+
+      document.getElementById("btnConnect").addEventListener("click", async () => {
+        if (isConnected) {
+          await disconnect();
+        } else {
+          await start();
+        }
+      });
+
+      document.getElementById("btnHttpRequestToMe").addEventListener("click", async () => {
+        var connectionId = document.getElementById("connectionId").value;
+        if (!connectionId) {
+          displayError("Connection ID is empty. Please connect first.");
+          return;
+        }
+        await httpRequest(connectionId);
+      });
+
+      document.getElementById("btnHttpRequestToAll").addEventListener("click", async () => {
+        await httpRequest();
+      });
+
+
+      async function httpRequest(connectionId) {
+        try {
+          const duration = document.getElementById("duration").value;
+          const serverUrl = document.getElementById("serverUrl").value;
+
+          let url = new URL(`${serverUrl}/demo?duration=${duration}`);
+
+          if (connectionId) {
+            url.searchParams.append("connectionId", connectionId);
+          }
+          console.log(`Request URL: ${url.toString()}`);
+          const response = await fetch(url.toString());
+
+          if (response.status === 400) {
+            const errorText = await response.text();
+            displayError(errorText);
+            return;
+          }
+
+          if (!response.ok) {
+            displayError(`HTTP error! status: ${response.status}`);
+            return;
+          }
+          display(await response.text());
+        } catch (error) {
+          displayError(`Error fetching data: ${error}`);
+        }
+      }
+    </script>
+  </body>
+</html>

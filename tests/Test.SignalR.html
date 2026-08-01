@@ -81,15 +81,7 @@
           .configureLogging(signalR.LogLevel.Information)
           .build();
 
-        connection.on("Message", (message) => {
-          const now = new Date();
-
-          const totalDiff = `[Diff: ${now.getTime() - new Date(message.generatedAt).getTime()}ms]`;
-          const messageDetails = `${totalDiff} ${message.content}`;
-
-          display(messageDetails);
-        });
-
+        connection.on("Message", (message) => display(message));
 
         connection.onclose(error => {
           document.getElementById("btnConnect").disabled = false;
@@ -184,15 +176,8 @@
             return;
           }
 
-          const message = JSON.parse(await response.text());
-          const now = new Date();
-          console.log("[HTTP]", now, message);
-
-          const totalDiff = `[Total: ${now.getTime() - new Date(message.generatedAt).getTime()}ms]`;
-          const messageDetails = `${totalDiff} ${message.content}`;
-
-          display(messageDetails);
-
+          const message = await response.text();
+          display(message);
         } catch (error) {
           displayError(`Error fetching data: ${error}`);
         }

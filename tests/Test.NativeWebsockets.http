@@ -1,0 +1,10 @@
+@host = localhost:8090
+@httpHost = http://{{host}}
+@wsHost = ws://{{host}}
+
+### WebSocket connection
+WS {{wsHost}}/demo-ws
+
+
+### Request to all clients
+GET {{httpHost}}/demo?duration=1000

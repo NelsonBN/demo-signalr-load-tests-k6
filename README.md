@@ -5,6 +5,9 @@
 * [k6 Script](./tests/Test.SignalR.js) - k6 script to load test the SignalR hub.
 * [http files](./tests/Test.SignalR.http) - HTTP requests to test the hub manually.
 * [Web Page Demo](./tests/Test.SignalR.html) - A simple web page to test the hub manually.
+* [k6 Script](./tests/Test.NativeWebsockets.js) - k6 script to load test the native WebSocket endpoint.
+* [http files](./tests/Test.NativeWebsockets.http) - HTTP requests to test the native WebSocket endpoint manually.
+* [Web Page Demo](./tests/Test.NativeWebsockets.html) - A simple web page to test the native WebSocket endpoint manually.
 
 
 ## SignalR WebSocket basics
@@ -100,6 +103,30 @@ Notes:
 - If you see a 404 on the WebSocket request, the token may be stale, or the socket was opened too late after `negotiate`.
 
 
+## Native WebSockets (Demo.NativeWebsockets)
+
+This demo (`Demo.NativeWebsockets`, port `8090`) exposes a plain ASP.NET Core WebSocket endpoint instead
+of a SignalR hub, so there is no `negotiate` step and no handshake/framing protocol to speak first.
+
+1. Connect directly to `ws://localhost:8090/demo-ws`.
+2. The server immediately sends a welcome message as a single JSON WebSocket frame, e.g.:
+
+```json
+{"content":"Welcome to the Demo WebSocket!","generatedAt":"2026-01-01T00:00:00Z","connectionId":"..."}
+```
+
+3. Use the `connectionId` from that welcome message to target this connection specifically, or omit it
+   to broadcast to every connected client:
+
+```text
+GET http://localhost:8090/demo?duration=1000&connectionId=<connectionId>
+GET http://localhost:8090/demo?duration=1000
+```
+
+Each streamed message is a standalone JSON WebSocket text frame (no delimiter needed), e.g.
+`{"content":"Message 1","generatedAt":"2026-01-01T00:00:00Z"}`.
+
+
 ## Setup k6
 
 https://grafana.com/docs/k6/latest/set-up/install-k6/
@@ -111,4 +138,10 @@ https://grafana.com/docs/k6/latest/set-up/install-k6/
 k6 run -e API_HOST=http://localhost:8080 --vus 20 --duration 10s Test.SignalR.js
 k6 run -e API_HOST=http://localhost:8080 --vus 1 --iterations 1 Test.SignalR.js
 k6 run -e API_HOST=http://localhost:8080 -e DURATION=1000 --vus 1 --iterations 1 Test.SignalR.js
+```
+
+```bash
+k6 run -e API_HOST=http://localhost:8090 --vus 20 --duration 10s Test.NativeWebsockets.js
+k6 run -e API_HOST=http://localhost:8090 --vus 1 --iterations 1 Test.NativeWebsockets.js
+k6 run -e API_HOST=http://localhost:8090 -e DURATION=1000 --vus 1 --iterations 1 Test.NativeWebsockets.js
 ```

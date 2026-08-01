@@ -1,12 +1,17 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-          "name": "Demo.SignalR",
-          "type": "dotnet",
-          "request": "launch",
-          "projectPath": "${workspaceFolder}/src/Demo.SignalR/Demo.SignalR.csproj"
-        }
-
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Demo.SignalR",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/Demo.SignalR/Demo.SignalR.csproj"
+    },
+    {
+      "name": "Demo.NativeWebsockets",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/Demo.NativeWebsockets/Demo.NativeWebsockets.csproj"
+    }
+  ]
 }
