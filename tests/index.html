@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>SignalR Client</title>
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+    <style>
+      body {
+        background-color: black;
+        color: white;
+        font-family: Arial, sans-serif;
+      }
+      .message-error {
+        color: red;
+        font-weight: bold;
+      }
+      .message {
+        color: rgb(209, 200, 200);
+      }
+      .message-info {
+        color: rgb(139, 139, 233);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Client</h1>
+
+    <div>
+      <label for="serverUrl">Server Url:</label>
+      <input type="text" id="serverUrl" value="http://localhost:8080" style="width:200px;" />
+      <input type="text" id="connectionId" style="width:200px;" readonly />
+      <button id="btnConnect">Connect</button>
+    </div>
+
+    <div>
+      <label for="duration">Duration:</label>
+      <input type="text" id="duration" value="1000" style="width:60px;" />
+      <span>ms</span>
+      <button id="btnHttpRequestToMe">Request to me</button>
+      <button id="btnHttpRequestToAll">Request to all</button>
+    </div>
+
+    <ul id="messagesList"></ul>
+
+    <script>
+      let connection;
+      let isConnected = false;
+
+      function getFormattedTimestamp() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const milliseconds = String(now.getMilliseconds()).padStart(3, '0');
+        return `[${hours}:${minutes}:${seconds}.${milliseconds}]`;
+      }
+
+      function displayError(message) {
+        const li = document.createElement("li");
+        li.textContent = `${getFormattedTimestamp()} ${message}`;
+        li.className = "message-error";
+        const messagesList = document.getElementById("messagesList");
+        messagesList.insertBefore(li, messagesList.firstChild);
+        console.error(message);
+      }
+
+      function display(message, isInfo = false) {
+        const li = document.createElement("li");
+        li.textContent = `${getFormattedTimestamp()} ${message}`;
+        li.className = isInfo ? "message-info" : "message";
+        const messagesList = document.getElementById("messagesList");
+        messagesList.insertBefore(li, messagesList.firstChild);
+        console.log(message);
+      }
+
+      function createConnection() {
+        const serverUrl = document.getElementById("serverUrl").value;
+
+        connection = new signalR
+          .HubConnectionBuilder()
+          .withUrl(`${serverUrl}/demo-hub`)
+          .configureLogging(signalR.LogLevel.Information)
+          .build();
+
+        connection.on("Message", (message) => {
+          const now = new Date();
+
+          const totalDiff = `[Diff: ${now.getTime() - new Date(message.generatedAt).getTime()}ms]`;
+          const messageDetails = `${totalDiff} ${message.content}`;
+
+          display(messageDetails);
+        });
+
+
+        connection.onclose(error => {
+          document.getElementById("btnConnect").disabled = false;
+          document.getElementById("btnConnect").textContent = "Connect";
+          document.getElementById("connectionId").value = "";
+          isConnected = false;
+
+          if (error) {
+            displayError(`Connection closed with error: ${error}`);
+          } else {
+            display("Connection closed", true);
+          }
+        });
+      }
+
+      async function start() {
+        document.getElementById("btnConnect").disabled = true;
+        document.getElementById("btnConnect").textContent = "Connecting...";
+
+        createConnection();
+
+        try {
+          await connection.start();
+          display("Connected to SignalR hub", true);
+          document.getElementById("connectionId").value = connection.connectionId;
+
+          document.getElementById("btnConnect").textContent = "Disconnect";
+          document.getElementById("btnConnect").disabled = false;
+          isConnected = true;
+
+        } catch (err) {
+          document.getElementById("btnConnect").disabled = false;
+          document.getElementById("btnConnect").textContent = "Connect";
+          displayError(`Failed to connect: ${err}`);
+        }
+      }
+
+      async function disconnect() {
+        if (connection) {
+          try {
+            await connection.stop();
+            display("Disconnected from SignalR hub", true);
+          } catch (err) {
+            displayError(`Error disconnecting: ${err}`);
+          }
+        }
+      }
+
+      document.getElementById("btnConnect").addEventListener("click", async () => {
+        if (isConnected) {
+          await disconnect();
+        } else {
+          await start();
+        }
+      });
+
+      document.getElementById("btnHttpRequestToMe").addEventListener("click", async () => {
+        var connectionId = document.getElementById("connectionId").value;
+        if (!connectionId) {
+          displayError("Connection ID is empty. Please connect first.");
+          return;
+        }
+        await httpRequest(connectionId);
+      });
+
+      document.getElementById("btnHttpRequestToAll").addEventListener("click", async () => {
+        await httpRequest();
+      });
+
+
+      async function httpRequest(connectionId) {
+        try {
+          const duration = document.getElementById("duration").value;
+          const serverUrl = document.getElementById("serverUrl").value;
+
+          let url = new URL(`${serverUrl}/demo?duration=${duration}`);
+
+          if (connectionId) {
+            url.searchParams.append("connectionId", connectionId);
+          }
+          console.log(`Request URL: ${url.toString()}`);
+          const response = await fetch(url.toString());
+
+          if (response.status === 400) {
+            const errorText = await response.text();
+            displayError(errorText);
+            return;
+          }
+
+          if (!response.ok) {
+            displayError(`HTTP error! status: ${response.status}`);
+            return;
+          }
+
+          const message = JSON.parse(await response.text());
+          const now = new Date();
+          console.log("[HTTP]", now, message);
+
+          const totalDiff = `[Total: ${now.getTime() - new Date(message.generatedAt).getTime()}ms]`;
+          const messageDetails = `${totalDiff} ${message.content}`;
+
+          display(messageDetails);
+
+        } catch (error) {
+          displayError(`Error fetching data: ${error}`);
+        }
+      }
+    </script>
+  </body>
+</html>
