@@ -18,7 +18,7 @@ export default () => {
       const parts = data.split("|");
       console.log(`[WS] ${data}`);
       if(parts.length == 2) {
-        // welcome message — carries the connectionId used to target this socket
+        // welcome message, carries the connectionId used to target this socket
         connectionId = parts[1];
         const streamRes = http.get(`${API_HOST}/demo?duration=${DURATION}&connectionId=${connectionId}`);
         console.log(`[HTTP][GET: /demo (stream trigger)] ${streamRes.status} ${streamRes.status_text} body=${streamRes.body}`);

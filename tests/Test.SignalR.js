@@ -36,7 +36,7 @@ export default () => {
           const msg = JSON.parse(frame); // parse the frame as JSON
           console.log(`[WS] ${JSON.stringify(msg)}`);
           if (Object.keys(msg).length === 0) {
-            // handshake ack — trigger the demo stream targeted at this connection
+            // handshake ack, trigger the demo stream targeted at this connection
             handshakeOk = true;
             const streamRes = http.get(`${API_HOST}/demo?duration=${DURATION}&connectionId=${connectionId}`);
             console.log(`[HTTP][GET: /demo (stream trigger)] ${streamRes.status} ${streamRes.status_text} body=${streamRes.body}`);
