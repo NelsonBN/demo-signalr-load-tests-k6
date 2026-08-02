@@ -2,12 +2,12 @@
 
 ## Demos
 
-* [k6 Script](./tests/Test.SignalR.js) - k6 script to load test the SignalR hub.
-* [http files](./tests/Test.SignalR.http) - HTTP requests to test the hub manually.
-* [Web Page Demo](./tests/Test.SignalR.html) - A simple web page to test the hub manually.
-* [k6 Script](./tests/Test.NativeWebsockets.js) - k6 script to load test the native WebSocket endpoint.
-* [http files](./tests/Test.NativeWebsockets.http) - HTTP requests to test the native WebSocket endpoint manually.
-* [Web Page Demo](./tests/Test.NativeWebsockets.html) - A simple web page to test the native WebSocket endpoint manually.
+* [k6 Script - SignalR](./tests/Test.SignalR.js) - k6 script to load test the SignalR hub.
+* [http files - SignalR](./tests/Test.SignalR.http) - HTTP requests to test the hub manually.
+* [Web Page Demo - SignalR](./tests/Test.SignalR.html) - A simple web page to test the hub manually.
+* [k6 Script - Native WebSockets](./tests/Test.NativeWebsockets.js) - k6 script to load test the native WebSocket endpoint.
+* [http files - Native WebSockets](./tests/Test.NativeWebsockets.http) - HTTP requests to test the native WebSocket endpoint manually.
+* [Web Page Demo - Native WebSockets](./tests/Test.NativeWebsockets.html) - A simple web page to test the native WebSocket endpoint manually.
 
 
 ## SignalR WebSocket basics
